@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pastel Cute BMI Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- เปลี่ยนฟอนต์เป็น Mali และ Itim ให้ดูน่ารักขึ้น -->
+    <link href="https://fonts.googleapis.com/css2?family=Itim&family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --pastel-pink: #FFB7B2;
+            --pastel-green: #B5EAD7;
+            --pastel-purple: #E2F0CB;
+            --pastel-blue: #C7CEEA;
+            --text-main: #6B5B95;
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.8);
+        }
+
+        body {
+            font-family: 'Mali', cursive; /* ฟอนต์ลายมือ */
+            background: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%); /* พื้นหลังเรียบๆ ก่อนซ้อนด้วยสีพาสเทล */
+            background: radial-gradient(circle at 10% 20%, rgb(255, 222, 225) 0%, rgb(227, 245, 255) 90%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: var(--glass-bg);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 30px;
+            border: 2px solid var(--glass-border);
+            padding: 2rem;
+            width: 90%;
+            max-width: 450px;
+            position: relative;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Inputs */
+        .custom-input {
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 20px;
+            border: 2px solid white;
+            background: rgba(255, 255, 255, 0.7);
+            font-family: 'Mali', cursive;
+            font-size: 1rem;
+            color: #666;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .custom-input:focus {
+            background: white;
+            border-color: var(--pastel-pink);
+            box-shadow: 0 0 0 4px rgba(255, 183, 178, 0.2);
+        }
+
+        /* Gender Selection */
+        .gender-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 1rem;
+        }
+        
+        .gender-option {
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .gender-input {
+            display: none;
+        }
+
+        .gender-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.6);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .gender-input:checked + .gender-box {
+            background: white;
+            border-color: var(--pastel-pink);
+            box-shadow: 0 4px 15px rgba(255, 183, 178, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .gender-input:checked + .gender-box .gender-icon {
+            transform: scale(1.1);
+        }
+
+        .gender-icon {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            transition: transform 0.3s;
+        }
+
+        /* Button */
+        .btn-calc {
+            background: linear-gradient(90deg, #FF9A9E 0%, #FECFEF 100%);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-weight: 700;
+            padding: 15px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 154, 158, 0.4);
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            font-family: 'Itim', cursive;
+        }
+
+        .btn-calc:hover {
+            transform: scale(1.05) rotate(-1deg);
+            box-shadow: 0 6px 20px rgba(255, 154, 158, 0.6);
+        }
+
+        /* Result Circle */
+        .circle-wrap {
+            margin: 20px auto;
+            width: 150px;
+            height: 150px;
+            background: #fff;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s ease;
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        .circle-wrap.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Cute Cartoons CSS Animation */
+        .cartoon-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .character {
+            position: absolute;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+
+        /* Bear Animation */
+        .bear {
+            bottom: 10%;
+            left: 5%;
+            width: 120px;
+            animation: floatBear 6s ease-in-out infinite;
+        }
+
+        /* Bunny Animation */
+        .bunny {
+            top: 15%;
+            right: 5%;
+            width: 100px;
+            animation: floatBunny 7s ease-in-out infinite;
+        }
+        
+        /* Cloud Animation */
+        .cloud {
+            top: 5%;
+            left: 20%;
+            width: 80px;
+            opacity: 0.8;
+            animation: floatCloud 20s linear infinite;
+        }
+
+        /* --- NEW CARTOONS CSS --- */
+        .cat {
+            bottom: 5%;
+            right: 5%;
+            width: 90px;
+            animation: floatCat 5s ease-in-out infinite;
+        }
+
+        .sun {
+            top: 5%;
+            left: 5%;
+            width: 80px;
+            animation: spinSun 20s linear infinite;
+        }
+
+        .bird {
+            top: 25%;
+            left: -10%;
+            width: 50px;
+            animation: flyBird 15s linear infinite;
+        }
+        
+        .star {
+            position: absolute;
+            width: 30px;
+            animation: twinkle 2s ease-in-out infinite;
+        }
+        .star-1 { top: 10%; right: 20%; animation-delay: 0.5s; }
+        .star-2 { bottom: 30%; left: 10%; width: 20px; animation-delay: 1.2s; }
+        .star-3 { top: 40%; right: 10%; width: 25px; animation-delay: 2.5s; }
+
+        @keyframes floatCat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(-3deg); }
+        }
+
+        @keyframes spinSun {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes flyBird {
+            0% { left: -10%; transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+            100% { left: 110%; transform: translateY(0); }
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .result-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: white;
+            margin-top: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Cute Cartoons Background -->
+    <div class="cartoon-container">
+        <!-- SVG Bear -->
+        <div class="character bear">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#D7A586" d="M50,70 Q30,50 50,30 Q70,10 90,40 L110,40 Q130,10 150,30 Q170,50 150,70 L160,120 Q170,160 100,170 Q30,160 40,120 Z" />
+                <circle cx="70" cy="90" r="8" fill="#333" />
+                <circle cx="130" cy="90" r="8" fill="#333" />
+                <ellipse cx="100" cy="110" rx="20" ry="15" fill="#F4D0C1" />
+                <circle cx="100" cy="105" r="5" fill="#333" />
+                <path d="M100,110 L100,115 M90,118 Q100,125 110,118" stroke="#333" stroke-width="2" fill="none" />
+                <circle cx="45" cy="100" r="10" fill="#FFB7B2" opacity="0.6" />
+                <circle cx="155" cy="100" r="10" fill="#FFB7B2" opacity="0.6" />
+            </svg>
+        </div>
+
+        <!-- SVG Bunny -->
+        <div class="character bunny">
+            <svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#FFFFFF" stroke="#E2E2E2" stroke-width="3" d="M60,100 Q40,0 80,60 L120,60 Q160,0 140,100 L150,150 Q160,200 100,210 Q40,200 50,150 Z" />
+                <ellipse cx="80" cy="60" rx="10" ry="30" fill="#FFB7B2" opacity="0.5" />
+                <ellipse cx="120" cy="60" rx="10" ry="30" fill="#FFB7B2" opacity="0.5" />
+                <circle cx="80" cy="130" r="7" fill="#333" />
+                <circle cx="120" cy="130" r="7" fill="#333" />
+                <circle cx="100" cy="145" r="5" fill="#FF9A9E" />
+                <path d="M90,155 Q100,165 110,155" stroke="#333" stroke-width="2" fill="none" />
+            </svg>
+        </div>
+
+        <!-- SVG Cloud -->
+        <div class="character cloud">
+            <svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#FFF" d="M10,40 Q0,40 0,30 Q0,15 15,15 Q20,0 35,5 Q45,-5 60,5 Q75,0 85,15 Q100,15 100,30 Q100,40 90,40 L10,40 Z" />
+                <circle cx="35" cy="25" r="2" fill="#333" />
+                <circle cx="55" cy="25" r="2" fill="#333" />
+                <path d="M42,28 Q45,32 48,28" stroke="#333" stroke-width="1" fill="none" />
+            </svg>
+        </div>
+
+        <!-- NEW SVG Cat -->
+        <div class="character cat">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#C7CEEA" d="M50,150 Q40,100 70,80 L60,40 L90,60 Q110,50 130,60 L160,40 L150,80 Q180,100 170,150 Z" />
+                <circle cx="90" cy="100" r="5" fill="#333" />
+                <circle cx="130" cy="100" r="5" fill="#333" />
+                <path d="M110,110 L100,120 L120,120 Z" fill="#FFB7B2" />
+                <path d="M70,110 L40,105 M70,120 L40,125 M150,110 L180,105 M150,120 L180,125" stroke="#333" stroke-width="2" />
+            </svg>
+        </div>
+
+        <!-- NEW SVG Sun -->
+        <div class="character sun">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="30" fill="#FFD700" opacity="0.8" />
+                <g stroke="#FFD700" stroke-width="4" stroke-linecap="round">
+                    <line x1="50" y1="10" x2="50" y2="5" />
+                    <line x1="50" y1="90" x2="50" y2="95" />
+                    <line x1="10" y1="50" x2="5" y2="50" />
+                    <line x1="90" y1="50" x2="95" y2="50" />
+                    <line x1="22" y1="22" x2="18" y2="18" />
+                    <line x1="78" y1="78" x2="82" y2="82" />
+                    <line x1="78" y1="22" x2="82" y2="18" />
+                    <line x1="22" y1="78" x2="18" y2="82" />
+                </g>
+                <circle cx="40" cy="45" r="3" fill="#333" />
+                <circle cx="60" cy="45" r="3" fill="#333" />
+                <path d="M45,55 Q50,60 55,55" stroke="#333" stroke-width="2" fill="none" />
+            </svg>
+        </div>
+
+        <!-- NEW SVG Bird -->
+        <div class="character bird">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#95D4B6" d="M20,50 Q30,30 50,40 Q70,20 80,40 L90,50 L80,60 Q60,70 50,60 Q30,70 20,50 Z" />
+                <path d="M50,40 L30,20 L55,40" fill="#7AC2A0" />
+                <circle cx="70" cy="45" r="2" fill="#333" />
+            </svg>
+        </div>
+
+        <!-- NEW SVG Stars -->
+        <div class="character star star-1">
+            <svg viewBox="0 0 50 50"><path fill="#FFD700" d="M25,5 L30,20 L45,20 L35,30 L40,45 L25,35 L10,45 L15,30 L5,20 L20,20 Z" /></svg>
+        </div>
+        <div class="character star star-2">
+            <svg viewBox="0 0 50 50"><path fill="#FF9A9E" d="M25,5 L30,20 L45,20 L35,30 L40,45 L25,35 L10,45 L15,30 L5,20 L20,20 Z" /></svg>
+        </div>
+        <div class="character star star-3">
+            <svg viewBox="0 0 50 50"><path fill="#C7CEEA" d="M25,5 L30,20 L45,20 L35,30 L40,45 L25,35 L10,45 L15,30 L5,20 L20,20 Z" /></svg>
+        </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="glass-card">
+        <div class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-[#6B5B95] mb-1">BMI Checker</h1>
+            <!-- Removed the text "เช็คหุ่นง่ายๆ สไตล์น่ารัก 💖" as requested -->
+        </div>
+
+        <!-- Input Form -->
+        <div class="space-y-4">
+            <!-- Gender -->
+            <label class="block text-[#6B5B95] text-sm font-bold ml-1 mb-1">เพศ (Gender)</label>
+            <div class="gender-selector">
+                <label class="gender-option">
+                    <input type="radio" name="gender" value="male" class="gender-input" checked>
+                    <div class="gender-box">
+                        <span class="gender-icon">👦🏻</span>
+                        <span class="text-xs font-bold text-gray-500">ชาย</span>
+                    </div>
+                </label>
+                <label class="gender-option">
+                    <input type="radio" name="gender" value="female" class="gender-input">
+                    <div class="gender-box">
+                        <span class="gender-icon">👧🏻</span>
+                        <span class="text-xs font-bold text-gray-500">หญิง</span>
+                    </div>
+                </label>
+            </div>
+
+            <!-- Age & Weight Grid -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-[#6B5B95] text-sm font-bold mb-1 ml-1">อายุ (ปี)</label>
+                    <input type="number" id="age" class="custom-input" placeholder="25">
+                </div>
+                <div>
+                    <label class="block text-[#6B5B95] text-sm font-bold mb-1 ml-1">น้ำหนัก (kg)</label>
+                    <input type="number" id="weight" class="custom-input" placeholder="50.5" step="0.1">
+                </div>
+            </div>
+            
+            <!-- Height -->
+            <div>
+                <label class="block text-[#6B5B95] text-sm font-bold mb-1 ml-1">ส่วนสูง (cm)</label>
+                <input type="number" id="height" class="custom-input" placeholder="165" step="1">
+            </div>
+
+            <button onclick="calculateBMI()" class="btn-calc mt-2">
+                คำนวณเลย! ✨
+            </button>
+        </div>
+
+        <!-- Result Section -->
+        <div id="result-container" class="mt-6 hidden">
+            <div class="relative flex justify-center">
+                <div id="circle-wrap" class="circle-wrap">
+                    <svg width="150" height="150" style="transform: rotate(-90deg);">
+                        <circle cx="75" cy="75" r="60" stroke="#f0f0f0" stroke-width="10" fill="transparent"></circle>
+                        <circle id="progress-ring" cx="75" cy="75" r="60" stroke="#FFB7B2" stroke-width="10" fill="transparent" stroke-dasharray="377" stroke-dashoffset="377" stroke-linecap="round" style="transition: stroke-dashoffset 1s ease-in-out;"></circle>
+                    </svg>
+                    <div class="absolute text-center">
+                        <span id="bmi-value" class="block text-3xl font-bold text-[#6B5B95]">0.0</span>
+                        <span class="text-xs text-gray-400">BMI</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <div id="user-info" class="text-xs text-gray-400 mb-1"></div>
+                <h2 id="bmi-status" class="text-xl font-bold text-[#6B5B95]">...</h2>
+                <span id="badge-status" class="result-badge bg-gray-200">...</span>
+                <p id="bmi-advice" class="text-sm text-gray-500 mt-4 leading-relaxed">...</p>
+            </div>
+            
+            <button onclick="resetForm()" class="block mx-auto mt-6 text-sm text-[#FF9A9E] hover:text-[#ff7e84] underline font-bold">
+                เริ่มใหม่ ↻
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function calculateBMI() {
+            const ageInput = document.getElementById('age');
+            const weightInput = document.getElementById('weight');
+            const heightInput = document.getElementById('height');
+            const genderInput = document.querySelector('input[name="gender"]:checked');
+            
+            const age = parseInt(ageInput.value);
+            const weight = parseFloat(weightInput.value);
+            const height = parseFloat(heightInput.value);
+            const gender = genderInput.value;
+
+            if (!age || !weight || !height || age <= 0 || weight <= 0 || height <= 0) {
+                alert("กรอกข้อมูลให้ครบก่อนนะจ๊ะ! 🥺");
+                return;
+            }
+
+            // Calculate BMI
+            const heightInMeters = height / 100;
+            const bmi = weight / (heightInMeters * heightInMeters);
+            const bmiFormatted = bmi.toFixed(2);
+
+            // Display Logic
+            document.getElementById('bmi-value').innerText = bmiFormatted;
+            
+            let status = "";
+            let color = "";
+            let badgeColor = "";
+            let advice = "";
+            let percentage = 0;
+
+            // Logic (Standard Asia Criteria)
+            if (bmi < 18.5) {
+                status = "ผอมไปนิดน้า";
+                color = "#FFB7B2"; // Pink
+                badgeColor = "#FFB7B2";
+                advice = "ต้องทานอาหารที่มีประโยชน์เพิ่มขึ้นนะ! เสริมโปรตีนและแป้งอีกหน่อย ร่างกายจะได้แข็งแรง 💪";
+                percentage = 25;
+            } else if (bmi >= 18.5 && bmi <= 22.9) {
+                status = "หุ่นดีมาก! (สมส่วน)";
+                color = "#B5EAD7"; // Mint Green
+                badgeColor = "#95D4B6";
+                advice = "ยอดเยี่ยมมาก! รักษาหุ่นแบบนี้ต่อไปนะ ออกกำลังกายสม่ำเสมอคือเคล็ดลับ ✨";
+                percentage = 50;
+            } else if (bmi >= 23.0 && bmi <= 24.9) {
+                status = "เริ่มอวบแล้วนะ";
+                color = "#FFE599"; // Yellow
+                badgeColor = "#FBC955";
+                advice = "ระวังของหวานและของทอดนิดนึงนะ ขยับร่างกายบ่อยๆ จะช่วยให้หุ่นเป๊ะขึ้น!";
+                percentage = 75;
+            } else if (bmi >= 25.0 && bmi <= 29.9) {
+                status = "อ้วนระดับ 1";
+                color = "#FF9AA2"; // Stronger Pink
+                badgeColor = "#FF9AA2";
+                advice = "ถึงเวลาจริงจังแล้ว! ลดแป้ง น้ำตาล และออกกำลังกายสัปดาห์ละ 3-4 วัน สู้ๆ! ✌️";
+                percentage = 85;
+            } else {
+                status = "อ้วนระดับ 2 (อันตราย)";
+                color = "#FF6F61"; // Red
+                badgeColor = "#FF6F61";
+                advice = "เพื่อสุขภาพที่ดี ควรปรึกษาคุณหมอหรือนักโภชนาการนะ เป็นห่วงนะจ๊ะ ❤️";
+                percentage = 100;
+            }
+
+            // Display Updates
+            const resultContainer = document.getElementById('result-container');
+            const circleWrap = document.getElementById('circle-wrap');
+            const progressRing = document.getElementById('progress-ring');
+            
+            document.getElementById('bmi-status').innerText = status;
+            document.getElementById('bmi-status').style.color = color;
+            
+            const badge = document.getElementById('badge-status');
+            badge.innerText = `เกณฑ์: ${status}`;
+            badge.style.backgroundColor = badgeColor;
+            
+            document.getElementById('bmi-advice').innerText = advice;
+            
+            // Show Gender/Age context
+            const genderText = gender === 'male' ? 'ชาย' : 'หญิง';
+            document.getElementById('user-info').innerText = `สำหรับ: ${genderText} อายุ ${age} ปี`;
+
+            resultContainer.classList.remove('hidden');
+            
+            // Animation Trigger
+            setTimeout(() => {
+                circleWrap.classList.add('show');
+                
+                // Ring Calculation
+                const radius = 60;
+                const circumference = 2 * Math.PI * radius;
+                const offset = circumference - (percentage / 100) * circumference;
+                
+                progressRing.style.stroke = color;
+                progressRing.style.strokeDashoffset = offset;
+            }, 50);
+        }
+
+        function resetForm() {
+            document.getElementById('weight').value = '';
+            document.getElementById('height').value = '';
+            document.getElementById('age').value = '';
+            
+            document.getElementById('result-container').classList.add('hidden');
+            document.getElementById('circle-wrap').classList.remove('show');
+            document.getElementById('progress-ring').style.strokeDashoffset = 377;
+        }
+    </script>
+</body>
+</html>
